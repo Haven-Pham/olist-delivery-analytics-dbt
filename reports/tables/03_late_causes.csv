@@ -1,0 +1,6 @@
+cause,delivered_orders,order_value,share_of_delivered_pct,share_of_late_pct,average_days_past_promise,average_review
+Not late,89672,14225540.12,93.211,0.0,-13.441,4.291
+"Seller on time, carrier or promise",4719,779758.07,4.905,72.255,10.918,2.272
+Seller delay and carrier or promise,1002,191654.3,1.042,15.342,12.434,2.104
+Seller delay alone,809,179284.52,0.841,12.387,6.614,2.47
+Unknown,1,193.98,0.001,0.015,6.0,5.0

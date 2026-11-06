@@ -1,0 +1,61 @@
+version: 2
+models:
+  - name: int_order_value
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: int_order_timing
+    description: Stage durations, lateness and its cause. An order is late when delivered on a later date than promised.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: late_cause
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Seller on time, carrier or promise", "Seller delay alone", "Seller delay and carrier or promise", "Unknown"]
+  - name: int_promise_rules
+    description: Promise lengths for each lane and month. Lanes with little history fall back on their destination state.
+
+unit_tests:
+  - name: late_cause_separates_seller_and_carrier
+    description: A late handoff is blamed alone only if arriving on time was still possible without it.
+    model: int_order_timing
+    given:
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: on_time, customer_id: c, order_status: delivered, purchased_at: "2018-01-01 10:00:00", approved_at: "2018-01-01 11:00:00", handed_to_carrier_at: "2018-01-02 10:00:00", delivered_at: "2018-01-05 10:00:00", promised_date: "2018-01-05"}
+          - {order_id: carrier, customer_id: c, order_status: delivered, purchased_at: "2018-01-01 10:00:00", approved_at: "2018-01-01 11:00:00", handed_to_carrier_at: "2018-01-02 10:00:00", delivered_at: "2018-01-08 10:00:00", promised_date: "2018-01-05"}
+          - {order_id: seller, customer_id: c, order_status: delivered, purchased_at: "2018-01-01 10:00:00", approved_at: "2018-01-01 11:00:00", handed_to_carrier_at: "2018-01-05 10:00:00", delivered_at: "2018-01-06 10:00:00", promised_date: "2018-01-05"}
+          - {order_id: both, customer_id: c, order_status: delivered, purchased_at: "2018-01-01 10:00:00", approved_at: "2018-01-01 11:00:00", handed_to_carrier_at: "2018-01-04 10:00:00", delivered_at: "2018-01-12 10:00:00", promised_date: "2018-01-05"}
+          - {order_id: same_day, customer_id: c, order_status: delivered, purchased_at: "2018-01-01 10:00:00", approved_at: "2018-01-01 11:00:00", handed_to_carrier_at: "2018-01-02 10:00:00", delivered_at: "2018-01-05 23:00:00", promised_date: "2018-01-05"}
+          - {order_id: open, customer_id: c, order_status: shipped, purchased_at: "2018-01-01 10:00:00", approved_at: "2018-01-01 11:00:00", handed_to_carrier_at: "2018-01-02 10:00:00", delivered_at: null, promised_date: "2018-01-05"}
+      - input: ref('int_order_value')
+        rows:
+          - {order_id: on_time, shipping_limit_at: "2018-01-03 10:00:00"}
+          - {order_id: carrier, shipping_limit_at: "2018-01-03 10:00:00"}
+          - {order_id: seller, shipping_limit_at: "2018-01-03 10:00:00"}
+          - {order_id: both, shipping_limit_at: "2018-01-03 10:00:00"}
+          - {order_id: same_day, shipping_limit_at: "2018-01-03 10:00:00"}
+          - {order_id: open, shipping_limit_at: "2018-01-03 10:00:00"}
+    expect:
+      rows:
+        - {order_id: on_time, is_late: false, late_cause: null}
+        - {order_id: carrier, is_late: true, late_cause: "Seller on time, carrier or promise"}
+        - {order_id: seller, is_late: true, late_cause: "Seller delay alone"}
+        - {order_id: both, is_late: true, late_cause: "Seller delay and carrier or promise"}
+        - {order_id: same_day, is_late: false, late_cause: null}
+        - {order_id: open, is_late: false, late_cause: null}
+
+  - name: review_keeps_the_latest_answer
+    model: stg_order_reviews
+    given:
+      - input: ref('stg_order_review_answers')
+        rows:
+          - {review_id: r1, order_id: a, review_score: 1, answered_at: "2018-01-01 10:00:00"}
+          - {review_id: r2, order_id: a, review_score: 5, answered_at: "2018-01-02 10:00:00"}
+          - {review_id: r1, order_id: b, review_score: 3, answered_at: "2018-01-01 10:00:00"}
+    expect:
+      rows:
+        - {order_id: a, review_score: 5, reviews_on_order: 2}
+        - {order_id: b, review_score: 3, reviews_on_order: 1}

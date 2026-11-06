@@ -1,0 +1,13 @@
+checked,value
+Orders in source,99441.0
+"Orders in analysis window, delivered",96203.0
+Orders with no items,775.0
+Delivered orders with out-of-order timestamps,1373.0
+Delivered orders with no delivery date,8.0
+Orders with more than one review,547.0
+Orders where payments and value differ by over 0.05,323.0
+Orders with several sellers,1278.0
+"Orders with no distance, zip not located",493.0
+Products with unknown category,610.0
+Delivered orders with no review,646.0
+People with more than one order,2997.0

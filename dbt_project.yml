@@ -1,0 +1,31 @@
+name: olist_delivery
+version: "1.0.0"
+profile: olist_delivery
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Months outside this window are thin or cut off, so comparisons leave them out.
+  analysis_start: "2017-01-01"
+  analysis_end: "2018-08-31"
+  # The promise backtest uses rules built only from earlier months.
+  backtest_start: "2018-01-01"
+  promise_lookback_months: 6
+  promise_min_orders: 30
+
+models:
+  olist_delivery:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

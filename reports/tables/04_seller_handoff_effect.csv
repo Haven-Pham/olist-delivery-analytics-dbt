@@ -1,0 +1,3 @@
+seller_missed_limit,delivered_orders,late_orders,late_pct,share_of_late_pct,average_review
+False,87625,4720.0,5.387,72.271,4.201
+True,8578,1811.0,21.112,27.729,3.699

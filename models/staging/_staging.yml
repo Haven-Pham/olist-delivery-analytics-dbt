@@ -1,0 +1,74 @@
+version: 2
+models:
+  - name: stg_orders
+    description: Orders with typed timestamps. The promised date has no time of day.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_customers'), field: customer_id}}
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [delivered, shipped, canceled, unavailable, invoiced, processing, created, approved]
+  - name: stg_order_items
+    data_tests:
+      - dbt_utils_unique_pair: {arguments: {first: order_id, second: item_sequence}}
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_orders'), field: order_id}}
+      - name: product_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_products'), field: product_id}}
+      - name: seller_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_sellers'), field: seller_id}}
+      - name: price
+        data_tests: [not_null, non_negative]
+      - name: freight_value
+        data_tests: [not_null, non_negative]
+  - name: stg_order_payments
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: payment_value
+        data_tests: [non_negative]
+  - name: stg_order_reviews
+    description: One row per order, keeping the latest answer.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: review_score
+        data_tests:
+          - accepted_values: {arguments: {values: [1, 2, 3, 4, 5], quote: false}}
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: person_id
+        data_tests: [not_null]
+      - name: state
+        data_tests:
+          - relationships: {arguments: {to: ref('state_regions'), field: state}}
+  - name: stg_sellers
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+      - name: state
+        data_tests:
+          - relationships: {arguments: {to: ref('state_regions'), field: state}}
+  - name: stg_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests: [not_null]
+  - name: stg_zip_locations
+    columns:
+      - name: zip_prefix
+        data_tests: [unique, not_null]

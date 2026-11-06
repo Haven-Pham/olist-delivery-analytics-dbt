@@ -1,0 +1,5 @@
+rule,orders,average_promise_days,median_promise_days,late_pct,average_days_early
+95th percentile of the lane,52605,27.414,24.0,5.174,15.372
+Current promise,52605,23.412,23.0,7.718,11.37
+90th percentile of the lane,52605,22.47,21.0,9.174,10.429
+80th percentile of the lane,52605,17.811,17.0,16.196,5.769

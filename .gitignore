@@ -1,0 +1,23 @@
+# OS / editors
+desktop.ini
+Thumbs.db
+.DS_Store
+~$*
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# Downloaded data and the warehouse built from it
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal

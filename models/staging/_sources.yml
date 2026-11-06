@@ -1,0 +1,24 @@
+version: 2
+sources:
+  - name: olist
+    description: Raw files from Olist's public repository, downloaded by scripts/download_data.py and read directly by DuckDB.
+    meta:
+      external_location: "read_csv_auto('data/raw/olist_{name}_dataset.csv', header=true)"
+    tables:
+      - name: orders
+        description: One row per order, with the timestamps of each delivery stage.
+      - name: order_items
+        description: One row per item in an order.
+      - name: order_payments
+        description: One row per payment instalment group.
+      - name: order_reviews
+        description: Customer reviews. review_id is not unique and an order can have several reviews.
+      - name: customers
+        description: customer_id is created per order. customer_unique_id identifies a person.
+      - name: sellers
+      - name: products
+      - name: geolocation
+        description: Many rows per zip prefix, and a few coordinates fall outside Brazil.
+      - name: category_translation
+        meta:
+          external_location: "read_csv_auto('data/raw/product_category_name_translation.csv', header=true)"
