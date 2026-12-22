@@ -1,5 +1,7 @@
 # When Does a Late Delivery Hurt? A dbt Warehouse for Olist Orders
 
+![Animated illustration: dbt warehouse, late deliveries, customer reviews](https://raw.githubusercontent.com/Haven-Pham/Haven-Pham/main/assets/scenes/olist-delivery-analytics-dbt.svg)
+
 [![dbt build and analysis](https://github.com/Haven-Pham/olist-delivery-analytics-dbt/actions/workflows/ci.yml/badge.svg)](https://github.com/Haven-Pham/olist-delivery-analytics-dbt/actions/workflows/ci.yml)
 ![dbt](https://img.shields.io/badge/dbt-1.12-FF694B)
 ![DuckDB](https://img.shields.io/badge/DuckDB-2.0-FFC107)
